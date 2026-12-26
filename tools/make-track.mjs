@@ -45,14 +45,17 @@ async function height(lon, lat, z) {
   const p = tiles.get(key), i = (Math.floor((yf % 1) * 256) * 256 + Math.floor((xf % 1) * 256)) * 4; return Math.max(-50, p.data[i] * 256 + p.data[i + 1] + p.data[i + 2] / 256 - 32768);
 }
 const O = { lon: -117.0375, lat: 32.5310 }, mLat = 111200, mLon = mLat * Math.cos(O.lat * Math.PI / 180);
-// el tramo real de la Revu (Calle 1ra a 10ma, 1.1 km) se estira sobre la recta del circuito
-const yTop = (1076 - 587) * K, yBot = (1076 - 1565) * K, prof = [];
-for (let i = 0; i <= 20; i++) prof.push(await height(O.lon, 32.5360 - 0.0100 * i / 20, 14));
-const sm = prof.map((_, i) => { let s = 0, w = 0; for (let j = -4; j <= 4; j++) if (prof[i + j] !== undefined) { s += prof[i + j]; w++; } return s / w; });
-const hAt = y => { const t = Math.max(0, Math.min(19.999, (yTop - y) / (yTop - yBot) * 20)), i = Math.floor(t); return sm[i] + (sm[i + 1] - sm[i]) * (t - i); };
-console.log('altura real de la Revu, norte a sur:', sm.map(v => Math.round(v)).join(' '));
-const far = { x0: -30000, y0: -30000, cell: 1000, w: 61, h: 61, heights: [] };
-for (let j = 0; j < 61; j++) for (let i = 0; i < 61; i++) far.heights.push(Math.round(await height(O.lon + (i - 30) * 1000 / mLon, O.lat + (j - 30) * 1000 / mLat, 10)));
+// Perfil de cada avenida sobre su propio eje, de la 1ra a pasada la 10ma, cada ~5 m y promediado en ±20 m (la fuente ahí es
+// un levantamiento de ~3 m sin edificios). Entre las dos avenidas (1ra, bulevar) se interpola de una a la otra.
+const EJES = readJSON(join(ROOT, 'tools/fachadas.json')).ejes, U0 = -0.4, U1 = 9.9 /* ahí se acaban las dos calles: más al sur es ladera, no avenida */, DU = 0.04, xRevu = (870 - 751) * K, xConsti = (632 - 751) * K, perfil = {};
+for (const st of ['revu', 'consti']) { const e = EJES[st], raw = []; for (let u = U0; u <= U1 + 1e-6; u += DU) { const i = Math.min(e.length - 2, Math.max(0, Math.floor((u - e[0][0]) / 0.2))), f = (u - e[i][0]) / 0.2; raw.push(await height(e[i][1] + (e[i + 1][1] - e[i][1]) * f, e[i][2] + (e[i + 1][2] - e[i][2]) * f, 15)); }
+  perfil[st] = raw.map((_, i) => { let s = 0, w = 0; for (let j = -4; j <= 4; j++) if (raw[i + j] !== undefined) { s += raw[i + j]; w++; } return s / w; }); console.log(`altura real, ${st}, 1ra a 10ma:`, Array.from({ length: 10 }, (_, c) => perfil[st][Math.round((c - U0) / DU)].toFixed(1)).join(' ')); }
+const hAt = (x, y) => { const u = ((1076 - y / K) - 587.4) / 92.6, q = Math.max(0, Math.min(perfil.revu.length - 1.001, (u - U0) / DU)), i = Math.floor(q), h = p => p[i] + (p[i + 1] - p[i]) * (q - i), t = Math.max(0, Math.min(1, (x - xConsti) / (xRevu - xConsti))); return h(perfil.consti) * (1 - t) + h(perfil.revu) * t; };
+// el horizonte: celdas de 500 m con el promedio entre la media y la cima (a 1 km se perdían los cerros chicos), girado lo que
+// la Revu se desvía del norte para que cada cerro quede hacia donde está de verdad
+const er = EJES.revu, a0 = er[2], a1 = er.at(-6), giro = Math.atan2((a1[1] - a0[1]) * mLon, (a0[2] - a1[2]) * mLat);
+const far = { x0: -30000, y0: -30000, cell: 500, w: 121, h: 121, heights: [] }; console.log('giro de la Revu respecto al norte:', (giro * 180 / Math.PI).toFixed(1) + '°');
+for (let j = 0; j < 121; j++) for (let i = 0; i < 121; i++) { let s = 0, m = -99; for (const dx of [-170, 0, 170]) for (const dy of [-170, 0, 170]) { const x = (i - 60) * 500 + dx, y = (j - 60) * 500 + dy, v = await height(O.lon + (x * Math.cos(giro) - y * Math.sin(giro)) / mLon, O.lat + (x * Math.sin(giro) + y * Math.cos(giro)) / mLat, 11); s += v / 9; m = Math.max(m, v); } far.heights.push(Math.round((s + m) / 2)); }
 
 // ------------------------------------------------------------ calles que cruzan
 const names = ['Av. Revolución', 'Av. Constitución', 'Calle 1ra', 'Blvd. Agua Caliente'], name = t => { let i = names.indexOf(t); if (i < 0) i = names.push(t) - 1; return i; };
@@ -64,7 +67,7 @@ cross.sort((a, b) => a[0] - b[0]);
 // ------------------------------------------------------------ muestras
 const ap = T.apex, nS = LEN / STEP, samples = [], xy = [];
 for (let i = 0; i <= nS; i++) { const s = i === nS ? 0 : i * STEP, [x, y, hd] = at(s), road = s < ap[0] || s > ap[7] ? 0 : s < ap[1] ? 3 : s < ap[6] ? 1 : 2;
-  const park = s > ap[0] - 70 && s < ap[1] + 60; samples.push([Math.round(wrap(hd) * 1000), Math.round(hAt(y) * 10), 'gp', 'pave', park ? 'grass' : 'pave', 0, road]); xy.push([Math.round(x * 10) / 10, Math.round(y * 10) / 10]); }
+  const park = s > ap[0] - 70 && s < ap[1] + 60; samples.push([Math.round(wrap(hd) * 1000), Math.round(hAt(x, y) * 10), 'gp', 'pave', park ? 'grass' : 'pave', 0, road]); xy.push([Math.round(x * 10) / 10, Math.round(y * 10) / 10]); }
 
 // ------------------------------------------------------------ fachadas: las de OSM si se pasan, o lotes plausibles por avenida
 let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;

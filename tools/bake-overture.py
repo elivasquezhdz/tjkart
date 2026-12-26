@@ -80,7 +80,7 @@ def giro(cs, floors, h):
                 return p
     return None
 
-out = {'atribucion': '© OpenStreetMap contributors, Overture Maps Foundation (ODbL)', 'release': RELEASE, 'fachadas': [], 'altos': [], 'hitos': []}
+out = {'atribucion': '© OpenStreetMap contributors, Overture Maps Foundation (ODbL)', 'release': RELEASE, 'fachadas': [], 'altos': [], 'hitos': [], 'ejes': {}}
 for street, name in (('revu', 'Avenida Revolución'), ('consti', 'Avenida Constitución')):
     pts = [p for l in lines[name] for p in l.coords if -760 < p[1] < 660]; my = sum(p[1] for p in pts) / len(pts); mx = sum(p[0] for p in pts) / len(pts)
     k = sum((p[0] - mx) * (p[1] - my) for p in pts) / sum((p[1] - my) ** 2 for p in pts); axis = LineString([(mx + k * (y - my), y) for y in (900, -900)]); n = math.hypot(1, k)
@@ -93,6 +93,11 @@ for street, name in (('revu', 'Avenida Revolución'), ('consti', 'Avenida Consti
     print('  cuadras (m):', [round(b - a) for a, b in zip(ca, ca[1:])])
     def u(a):
         i = max(0, min(8, sum(a > c for c in ca) - 1)); return i + (a - ca[i]) / (ca[i + 1] - ca[i])
+    eje = []   # por dónde pasa de verdad la avenida (lon, lat), para medir el relieve sobre ella
+    for q in range(-2, 54):
+        v = q / 5; i = max(0, min(8, int(v // 1))); a = ca[i] + (v - i) * (ca[i + 1] - ca[i]); y = 900 - a / n; xs = [x.centroid.x for l in lines[name] for x in [l.intersection(LineString([(mx + k * (y - my) - 60, y), (mx + k * (y - my) + 60, y)]))] if not x.is_empty]
+        x = sum(xs) / len(xs) if xs else mx + k * (y - my); eje.append([round(v, 1), round(LON0 + x / KX, 6), round(LAT0 + y / KY, 6)])
+    out['ejes'][street] = eje
     def rel(g):   # (a lo largo, a un lado) de cada vértice; lado + = oriente
         c = g.exterior.coords if g.geom_type == 'Polygon' else [p for q in getattr(g, 'geoms', [g]) for p in (q.exterior.coords if q.geom_type == 'Polygon' else q.coords)]
         return [((900 - y) * n - (x - mx - k * (y - my)) * k / n, (x - mx - k * (y - my)) / n) for x, y in c]

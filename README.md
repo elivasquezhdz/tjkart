@@ -37,7 +37,7 @@ node tools/make-art.mjs
 node tools/test-race.mjs
 ```
 
-El circuito es de fantasía, pero lo que lo rodea sale del mapa: los edificios de la Revolución y la Constitución (frente, altura y giro, sin nombres de negocios) son de OpenStreetMap y Overture Maps, y el relieve y el horizonte de Terrain Tiles (Mapzen/AWS). Las cuadras miden casi lo mismo que en la realidad; lo ancho está estirado, y las curvas y la Torre se inventaron. Los huecos del mapa se rellenan con locales plausibles.
+El circuito es de fantasía, pero lo que lo rodea sale del mapa: los edificios de la Revolución y la Constitución (frente, altura y giro, sin nombres de negocios) son de OpenStreetMap y Overture Maps, y el relieve y el horizonte de Terrain Tiles (Mapzen/AWS). La altura se mide sobre el eje real de cada avenida: la Revu sube de 23 a 36 m entre la 1ra y la 10ma, y la Constitución de 23 a 40. Las cuadras miden casi lo mismo que en la realidad; lo ancho está estirado, y las curvas y la Torre se inventaron. Los huecos del mapa se rellenan con locales plausibles.
 
 `tools/fachadas.json` y `gp/data/` son bases derivadas de © OpenStreetMap contributors, bajo ODbL: los créditos deben quedar a la vista. Para volver a bajarlas (`pip install pyarrow shapely`):
 
