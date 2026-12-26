@@ -1,0 +1,70 @@
+{
+  "from": "Arco Monumental",
+  "to": "Arco Monumental",
+  "total": 3500,
+  "chunk": 3500,
+  "count": 1,
+  "step": 5,
+  "loop": true,
+  "gp": true,
+  "country": "mx",
+  "drive": "right",
+  "units": "km",
+  "centre": "yellow",
+  "places": [],
+  "osm": false,
+  "race": {
+    "drs": [
+      55,
+      857
+    ],
+    "apex": [
+      1191,
+      1515,
+      2155,
+      2251,
+      2324,
+      2420,
+      2980,
+      3298
+    ],
+    "corners": [
+      {
+        "s": 1191,
+        "n": 1,
+        "name": "Torre de Agua Caliente",
+        "note": "Frenada fuerte"
+      },
+      {
+        "s": 1515,
+        "n": 2,
+        "name": "Torre de Agua Caliente",
+        "note": "Salida a la Constitución"
+      },
+      {
+        "s": 2155,
+        "n": 3,
+        "name": "Chicana de la Sexta",
+        "note": "Zona de bares"
+      },
+      {
+        "s": 2420,
+        "n": 4,
+        "name": "Chicana de la Sexta",
+        "note": "Salida"
+      },
+      {
+        "s": 2980,
+        "n": 5,
+        "name": "Curva de la Primera",
+        "note": ""
+      },
+      {
+        "s": 3298,
+        "n": 6,
+        "name": "Arco Monumental",
+        "note": "Última curva, a la meta"
+      }
+    ]
+  }
+}

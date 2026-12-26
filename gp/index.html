@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<title>Gran Premio de la Revu</title>
+<meta name="claude:search" content="Juego de carreras de monoplazas en pixel art por el centro de Tijuana. Se corre en un circuito callejero de seis curvas contra nueve rivales, o en vuelta rápida contra el reloj, con teclado, pantalla táctil o control. Estilo arcade retro pseudo 3D, como Out Run o Pole Position.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23e8352e'/%3E%3Cpath d='M4 3h2v10H4zM6 3h3v3H6zM9 6h3v3H9zM6 9h3V6H6z' fill='%23f5f1e8'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="c" aria-label="Carrera de monoplazas por el centro de Tijuana"></canvas>
+
+<div id="hud" hidden>
+  <ol id="tabla"></ol>
+  <div id="pos"><b></b><span></span></div>
+  <dl id="tiempos"><div><dt>Vuelta</dt><dd id="h-lap"></dd></div><div><dt>Tiempo</dt><dd id="h-t"></dd></div><div><dt>Última</dt><dd id="h-last"></dd></div><div><dt>Mejor</dt><dd id="h-best"></dd></div></dl>
+  <svg id="mapa" viewBox="0 0 120 240" aria-hidden="true"></svg>
+  <div id="vel"><b id="h-v">0</b><span>km/h</span><i id="h-g">N</i><em id="h-drs">DRS</em><div id="rev"><i></i></div></div>
+  <div id="luces"><i></i><i></i><i></i><i></i><i></i></div>
+  <div id="aviso" role="status"></div>
+  <div id="curva"><b></b><p><strong></strong><span></span></p></div>
+  <button id="b-pausa" aria-label="Pausa">II</button>
+</div>
+
+<div id="touch" hidden>
+  <button data-k="left" aria-label="Izquierda"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg></button><button data-k="right" aria-label="Derecha"><svg viewBox="0 0 24 24"><path d="m9 4 8 8-8 8"/></svg></button>
+  <button data-k="drs">DRS</button><button data-k="brake">Freno</button>
+</div>
+
+<main id="menu">
+  <section>
+    <p class="lugar">Circuito callejero, Zona Centro, Tijuana</p>
+    <h1>Gran Premio de la Revu</h1>
+    <p class="sub">Del Arco Monumental a la Torre de Agua Caliente, y de regreso por la Constitución.</p>
+    <div id="equipo"><button id="t-prev" aria-label="Equipo anterior"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg></button><canvas id="t-car" width="220" height="110"></canvas><button id="t-next" aria-label="Equipo siguiente"><svg viewBox="0 0 24 24"><path d="m9 4 8 8-8 8"/></svg></button><p><strong id="t-name"></strong><span id="t-driver"></span></p></div>
+    <div class="ops">
+      <fieldset><legend>Vueltas</legend><div data-op="laps"><button value="3">3</button><button value="5">5</button><button value="10">10</button></div></fieldset>
+      <fieldset><legend>Rivales</legend><div data-op="level"><button value="tranqui">Tranqui</button><button value="normal">Normal</button><button value="fondo">A fondo</button></div></fieldset>
+      <fieldset><legend>Ayuda de frenado</legend><div data-op="assist"><button value="1">Sí</button><button value="0">No</button></div></fieldset>
+    </div>
+    <div class="ir"><button id="b-race">Correr el Gran Premio</button><button id="b-solo" class="sec">Vuelta rápida<small id="rec"></small></button></div>
+    <p class="keys">Flechas o WASD para manejar, Espacio para el DRS, P para pausar, M para el sonido. También funciona con control.</p>
+  </section>
+  <svg id="plano" viewBox="0 0 120 240" aria-label="Mapa del circuito"></svg>
+</main>
+
+<div id="pausa" class="panel" hidden><section><h2>En pausa</h2><button id="p-go">Seguir</button><button id="p-snd" class="sec">Sonido: sí</button><button id="p-menu" class="sec">Salir al menú</button></section></div>
+<div id="fin" class="panel" hidden><section><h2></h2><p></p><table><tbody></tbody></table><div class="ir"><button id="f-again">Correr otra vez</button><button id="f-menu" class="sec">Menú</button></div></section></div>
+<footer id="credits"></footer>
+<script type="module" src="main.js"></script>
+</body>
+</html>

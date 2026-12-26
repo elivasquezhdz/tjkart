@@ -1,0 +1,553 @@
+{
+  "themes": [
+    {
+      "id": "tj",
+      "from": 0
+    }
+  ],
+  "landmarks": {
+    "jaialai": "lm-jaialai"
+  },
+  "pictures": {
+    "local-1": {
+      "theme": "tj",
+      "file": "art/local-1.png",
+      "role": "shop",
+      "w": 96,
+      "h": 90,
+      "hm": 10,
+      "avg": [
+        161,
+        176,
+        159
+      ],
+      "drop": false,
+      "flags": []
+    },
+    "local-2": {
+      "theme": "tj",
+      "file": "art/local-2.png",
+      "role": "shop",
+      "w": 109,
+      "h": 90,
+      "hm": 10,
+      "avg": [
+        176,
+        111,
+        64
+      ],
+      "drop": false,
+      "flags": []
+    },
+    "local-3": {
+      "theme": "tj",
+      "file": "art/local-3.png",
+      "role": "shop",
+      "w": 122,
+      "h": 90,
+      "hm": 10,
+      "avg": [
+        175,
+        94,
+        68
+      ],
+      "drop": false,
+      "flags": []
+    },
+    "local-4": {
+      "theme": "tj",
+      "file": "art/local-4.png",
+      "role": "shop",
+      "w": 135,
+      "h": 90,
+      "hm": 10,
+      "avg": [
+        127,
+        151,
+        158
+      ],
+      "drop": false,
+      "flags": []
+    },
+    "local-5": {
+      "theme": "tj",
+      "file": "art/local-5.png",
+      "role": "shop",
+      "w": 108,
+      "h": 90,
+      "hm": 10,
+      "avg": [
+        119,
+        87,
+        128
+      ],
+      "drop": false,
+      "flags": []
+    },
+    "local-6": {
+      "theme": "tj",
+      "file": "art/local-6.png",
+      "role": "shop",
+      "w": 121,
+      "h": 90,
+      "hm": 10,
+      "avg": [
+        146,
+        94,
+        61
+      ],
+      "drop": false,
+      "flags": []
+    },
+    "local-7": {
+      "theme": "tj",
+      "file": "art/local-7.png",
+      "role": "shop",
+      "w": 134,
+      "h": 90,
+      "hm": 10,
+      "avg": [
+        103,
+        145,
+        145
+      ],
+      "drop": false,
+      "flags": []
+    },
+    "local-8": {
+      "theme": "tj",
+      "file": "art/local-8.png",
+      "role": "shop",
+      "w": 107,
+      "h": 90,
+      "hm": 10,
+      "avg": [
+        177,
+        144,
+        85
+      ],
+      "drop": false,
+      "flags": []
+    },
+    "local-9": {
+      "theme": "tj",
+      "file": "art/local-9.png",
+      "role": "shop",
+      "w": 120,
+      "h": 90,
+      "hm": 10,
+      "avg": [
+        164,
+        96,
+        112
+      ],
+      "drop": false,
+      "flags": []
+    },
+    "local-10": {
+      "theme": "tj",
+      "file": "art/local-10.png",
+      "role": "shop",
+      "w": 133,
+      "h": 90,
+      "hm": 10,
+      "avg": [
+        80,
+        97,
+        82
+      ],
+      "drop": false,
+      "flags": []
+    },
+    "local-11": {
+      "theme": "tj",
+      "file": "art/local-11.png",
+      "role": "shop",
+      "w": 106,
+      "h": 90,
+      "hm": 10,
+      "avg": [
+        158,
+        141,
+        115
+      ],
+      "drop": false,
+      "flags": []
+    },
+    "local-12": {
+      "theme": "tj",
+      "file": "art/local-12.png",
+      "role": "shop",
+      "w": 119,
+      "h": 90,
+      "hm": 10,
+      "avg": [
+        92,
+        87,
+        99
+      ],
+      "drop": false,
+      "flags": []
+    },
+    "terraza-1": {
+      "theme": "tj",
+      "file": "art/terraza-1.png",
+      "role": "terrace",
+      "w": 104,
+      "h": 120,
+      "hm": 13.333333333333334,
+      "avg": [
+        174,
+        153,
+        140
+      ],
+      "drop": false,
+      "flags": []
+    },
+    "terraza-2": {
+      "theme": "tj",
+      "file": "art/terraza-2.png",
+      "role": "terrace",
+      "w": 121,
+      "h": 120,
+      "hm": 13.333333333333334,
+      "avg": [
+        145,
+        75,
+        69
+      ],
+      "drop": false,
+      "flags": []
+    },
+    "terraza-3": {
+      "theme": "tj",
+      "file": "art/terraza-3.png",
+      "role": "terrace",
+      "w": 138,
+      "h": 120,
+      "hm": 13.333333333333334,
+      "avg": [
+        116,
+        138,
+        126
+      ],
+      "drop": false,
+      "flags": []
+    },
+    "terraza-4": {
+      "theme": "tj",
+      "file": "art/terraza-4.png",
+      "role": "terrace",
+      "w": 119,
+      "h": 120,
+      "hm": 13.333333333333334,
+      "avg": [
+        174,
+        133,
+        93
+      ],
+      "drop": false,
+      "flags": []
+    },
+    "terraza-5": {
+      "theme": "tj",
+      "file": "art/terraza-5.png",
+      "role": "terrace",
+      "w": 136,
+      "h": 120,
+      "hm": 13.333333333333334,
+      "avg": [
+        157,
+        151,
+        144
+      ],
+      "drop": false,
+      "flags": []
+    },
+    "alto-1": {
+      "theme": "tj",
+      "file": "art/alto-1.png",
+      "role": "apartment",
+      "w": 116,
+      "h": 166,
+      "hm": 18.444444444444443,
+      "avg": [
+        163,
+        154,
+        139
+      ],
+      "drop": false,
+      "flags": []
+    },
+    "alto-2": {
+      "theme": "tj",
+      "file": "art/alto-2.png",
+      "role": "apartment",
+      "w": 124,
+      "h": 188,
+      "hm": 20.88888888888889,
+      "avg": [
+        135,
+        151,
+        161
+      ],
+      "drop": false,
+      "flags": []
+    },
+    "alto-3": {
+      "theme": "tj",
+      "file": "art/alto-3.png",
+      "role": "apartment",
+      "w": 132,
+      "h": 166,
+      "hm": 18.444444444444443,
+      "avg": [
+        155,
+        112,
+        88
+      ],
+      "drop": false,
+      "flags": []
+    },
+    "alto-4": {
+      "theme": "tj",
+      "file": "art/alto-4.png",
+      "role": "apartment",
+      "w": 140,
+      "h": 188,
+      "hm": 20.88888888888889,
+      "avg": [
+        151,
+        167,
+        157
+      ],
+      "drop": false,
+      "flags": []
+    },
+    "torre-1": {
+      "theme": "tj",
+      "file": "art/torre-1.png",
+      "role": "tower",
+      "w": 96,
+      "h": 260,
+      "hm": 42,
+      "avg": [
+        121,
+        146,
+        162
+      ],
+      "drop": false,
+      "flags": []
+    },
+    "torre-2": {
+      "theme": "tj",
+      "file": "art/torre-2.png",
+      "role": "tower",
+      "w": 96,
+      "h": 260,
+      "hm": 42,
+      "avg": [
+        158,
+        140,
+        116
+      ],
+      "drop": false,
+      "flags": []
+    },
+    "mercado": {
+      "theme": "tj",
+      "file": "art/mercado.png",
+      "role": "civic",
+      "w": 190,
+      "h": 104,
+      "hm": 11.5,
+      "avg": [
+        159,
+        154,
+        131
+      ],
+      "drop": false,
+      "flags": []
+    },
+    "lm-jaialai": {
+      "theme": "tj",
+      "file": "art/lm-jaialai.png",
+      "role": "landmark",
+      "w": 300,
+      "h": 138,
+      "hm": 15,
+      "avg": [
+        184,
+        159,
+        131
+      ],
+      "drop": false,
+      "flags": []
+    },
+    "lm-torre": {
+      "theme": "tj",
+      "file": "art/lm-torre.png",
+      "role": "landmark",
+      "w": 110,
+      "h": 300,
+      "hm": 34,
+      "avg": [
+        172,
+        153,
+        127
+      ],
+      "drop": false,
+      "flags": []
+    },
+    "palma-1": {
+      "theme": "tj",
+      "file": "art/palma-1.png",
+      "role": "tree",
+      "w": 80,
+      "h": 140,
+      "hm": 13,
+      "avg": [
+        98,
+        124,
+        66
+      ],
+      "drop": false,
+      "flags": []
+    },
+    "palma-2": {
+      "theme": "tj",
+      "file": "art/palma-2.png",
+      "role": "tree",
+      "w": 80,
+      "h": 140,
+      "hm": 13,
+      "avg": [
+        97,
+        124,
+        66
+      ],
+      "drop": false,
+      "flags": []
+    },
+    "laurel-1": {
+      "theme": "tj",
+      "file": "art/laurel-1.png",
+      "role": "tree",
+      "w": 70,
+      "h": 80,
+      "hm": 7,
+      "avg": [
+        72,
+        126,
+        66
+      ],
+      "drop": false,
+      "flags": []
+    },
+    "laurel-2": {
+      "theme": "tj",
+      "file": "art/laurel-2.png",
+      "role": "tree",
+      "w": 70,
+      "h": 80,
+      "hm": 7,
+      "avg": [
+        76,
+        130,
+        68
+      ],
+      "drop": false,
+      "flags": []
+    },
+    "burro-cebra": {
+      "theme": "tj",
+      "file": "art/burro-cebra.png",
+      "role": "prop",
+      "w": 92,
+      "h": 64,
+      "hm": 2.7,
+      "avg": [
+        187,
+        118,
+        75
+      ],
+      "drop": false,
+      "flags": []
+    },
+    "taquero": {
+      "theme": "tj",
+      "file": "art/taquero.png",
+      "role": "prop",
+      "w": 74,
+      "h": 66,
+      "hm": 3,
+      "avg": [
+        205,
+        176,
+        172
+      ],
+      "drop": false,
+      "flags": []
+    },
+    "gente-1": {
+      "theme": "tj",
+      "file": "art/gente-1.png",
+      "role": "crowd",
+      "w": 31,
+      "h": 20,
+      "hm": 1.95,
+      "avg": [
+        79,
+        125,
+        114
+      ],
+      "drop": false,
+      "flags": []
+    },
+    "gente-2": {
+      "theme": "tj",
+      "file": "art/gente-2.png",
+      "role": "crowd",
+      "w": 31,
+      "h": 20,
+      "hm": 1.95,
+      "avg": [
+        103,
+        115,
+        100
+      ],
+      "drop": false,
+      "flags": []
+    },
+    "gente-3": {
+      "theme": "tj",
+      "file": "art/gente-3.png",
+      "role": "crowd",
+      "w": 31,
+      "h": 20,
+      "hm": 1.95,
+      "avg": [
+        150,
+        121,
+        98
+      ],
+      "drop": false,
+      "flags": []
+    },
+    "gente-4": {
+      "theme": "tj",
+      "file": "art/gente-4.png",
+      "role": "crowd",
+      "w": 31,
+      "h": 20,
+      "hm": 1.95,
+      "avg": [
+        130,
+        121,
+        70
+      ],
+      "drop": false,
+      "flags": []
+    }
+  }
+}
