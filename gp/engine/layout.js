@@ -123,11 +123,11 @@ export function buildChunk(d, env) {
   const lookFor = (pic, s, sg, poolN) => idx.gp ? { flip: false, tint: poolN >= 8 ? 0 : hash(Math.round(s), 95) % 3 } : poolN >= 8 ? { flip: false, tint: 0 } : { flip: hrnd(s, 91 + sg) < 0.5, tint: poolN >= 4 ? (hrnd(s, 93) < 0.6 ? 0 : 1 + (hash(Math.round(s), 95) % 3)) : hash(Math.round(s), 95) % 4 };
   const natural = (pic, h) => { const p = kit.info(pic); return p ? Math.max(5, h * p.w / p.h) : 12; };
   const heightFor = (pic, osmH, s) => { const p = kit.info(pic), base = p?.hm || ROLE_H[p?.role] || 9; if (osmH > 2) return clamp(osmH, base * 0.7, base * 1.7); return base * (0.9 + hrnd(s, 7) * 0.2); };
-  for (const [s, len, side, type, hgt, ni, depth] of d.fronts) {
+  for (const [s, len, side, type, hgt, ni, depth, hint] of d.fronts) {
     const k0 = Math.max(0, Math.round(s / SEG)), k1 = Math.min(n - 1, Math.round((s + len) / SEG)); if (k1 <= k0 || segs[k0].bridge) continue;
     const sg = Math.sign(side) || 1, g0 = sg > 0 ? segs[k0].R : segs[k0].L; if (g0 === 'water') continue;
     let edge = 0; for (let k = k0; k <= k1; k++) edge = Math.max(edge, segs[k].rw + segs[k].sw + 0.4);
-    const dense = denseAt(d.s0 + s) || g0 === 'pave', first = choose(type, hgt, d.s0 + s, sg, 1, dense); if (!first) continue;
+    const dense = denseAt(d.s0 + s) || g0 === 'pave', first = choose(type, hgt, d.s0 + s, sg, 1, dense); if (!first) continue; if (hint && kit.has(hint)) Object.assign(first, { pic: hint, role: kit.info(hint).role });   // hint: la fachada del giro real del local
     const h = heightFor(first.pic, hgt, d.s0 + s), role = kit.info(first.pic)?.role, name = nm(ni);
     // in a dense street a building sits at most 3 m behind the sidewalk: one mapped far back leaves a hole in the street wall
     // (the row behind still shows what really stands further back)

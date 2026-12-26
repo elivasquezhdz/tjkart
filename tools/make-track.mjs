@@ -1,14 +1,14 @@
 // Hornea el circuito del Gran Premio de la Revu al formato de datos de Pixel Path (index.json + un solo trozo en bucle).
-//   node tools/make-track.mjs [--osm fachadas.json]
+//   node tools/make-track.mjs [--sin-mapa]      (con tools/fachadas.json, de bake-overture.py, usa los edificios reales)
 // El trazado sale del póster: Revolución hacia el sur, Torre, Constitución hacia el norte con la chicana de la Sexta,
-// y Calle 1ra de regreso al Arco. La escala está estirada a 3,500 m; el relieve y el horizonte son los reales de Tijuana.
+// y Calle 1ra de regreso al Arco. Mide 3,500 m: las cuadras a lo largo son casi del tamaño real y lo ancho está estirado. El relieve y el horizonte son los reales de Tijuana.
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { args, decodePNG, politeFetch, writeJSON, readJSON } from './lib.mjs';
 
 const A = args(), ROOT = join(dirname(fileURLToPath(import.meta.url)), '..'), OUT = join(ROOT, 'gp/data'), CACHE = join(ROOT, '.cache');
 const LEN = 3500, STEP = 5;
-const osm = A.osm ? readJSON(A.osm) : null;
+const osm = A['sin-mapa'] ? null : readJSON(join(ROOT, 'tools/fachadas.json'), null);
 
 // ------------------------------------------------------------ trazado, en pixeles del póster (y hacia abajo), en sentido horario
 const V = [            // [x, y, radio en metros]
@@ -72,14 +72,19 @@ const fronts = [], LOT = { revu: [['commercial', 6, 12, 10, 20], ['commercial', 
 const straight = (a, b, st) => { for (const sg of [-1, 1]) { let s = a + 2; while (s < b - 8) { const [type, h0, h1, w0, w1] = LOT[st][Math.floor(rnd() * LOT[st].length)], len = Math.min(b - s, w0 + rnd() * (w1 - w0)), x = cross.find(c => s < c[0] + 8 && s + len > c[0] - 8);
   if (x) { const l = x[0] - 8 - s; if (l > 6) fronts.push([Math.round(s), Math.round(l), sg * 12.2, 'commercial', Math.round(h0 + rnd() * 4), -1, 14]); s = x[0] + 8; continue; }
   fronts.push([Math.round(s), Math.round(len), sg * (12.2 + rnd() * 0.8), type, Math.round(h0 + rnd() * (h1 - h0)), -1, 14]); s += len; } } };
-if (osm) fronts.push(...osm.fronts); else { straight(0, ap[0] - 40, 'revu'); straight(ap[1] + 60, ap[2] - 30, 'consti'); straight(ap[5] + 30, ap[6] - 40, 'consti'); straight(ap[7] + 45, LEN, 'revu'); }
+// u: posición entre calles (0 = 1ra, 9 = 10ma) -> metros de pista; en la chicana se interpola
+const anchors = { revu: [], consti: [] }; for (const st of ['revu', 'consti']) for (let u = 0.3; u < 10.4; u += 0.05) { const s = sAt(st, (1076 - (587.4 + 92.6 * u)) * K); if (s != null) anchors[st].push([u, st === 'revu' && s > LEN / 2 ? s - LEN : s]); }
+const sU = (st, u) => { const a = anchors[st]; if (u < a[0][0] || u > a.at(-1)[0]) return null; const i = Math.max(1, a.findIndex(p => p[0] >= u)), [u0, s0] = a[i - 1], [u1, s1] = a[i]; return s0 + (s1 - s0) * (u - u0) / (u1 - u0); };
+if (osm) for (const [st, u0, u1, east, d, type, h, hint, depth] of osm.fachadas) { let a = sU(st, u0), b = sU(st, u1); if (a == null || b == null) continue; if (a > b) [a, b] = [b, a]; const sg = st === 'revu' ? -east : east, f = (s, l) => l >= 5 && fronts.push([Math.round(s), Math.round(l), Math.round(sg * (12.2 + Math.min(d, 14)) * 10) / 10, type, h, -1, depth, hint]);
+  if (a < 0 && b > 0) { f(a + LEN, -a); f(0, b); } else f(a < 0 ? a + LEN : a, b - a); }
+else { straight(0, ap[0] - 40, 'revu'); straight(ap[1] + 60, ap[2] - 30, 'consti'); straight(ap[5] + 30, ap[6] - 40, 'consti'); straight(ap[7] + 45, LEN, 'revu'); }
 fronts.sort((a, b) => a[0] - b[0]);
 
 // ------------------------------------------------------------ utilería de carrera: [s, lado en m (+ derecha), cosa]
 const props = [], put = (s, side, o) => props.push([Math.round(((s % LEN) + LEN) % LEN), side, o]);
 put(LEN - 6, 0, { code: 'arco', far: true });
-for (let s = 150; s < ap[0] - 130; s += 62) put(s, 0, { code: 'papel', far: true, seed: s % 5 });
-for (let s = ap[1] + 120; s < ap[2] - 80; s += 95) put(s, 0, { code: 'papel', far: true, seed: s % 5 });
+for (let s = 150; s < ap[0] - 130; s += 62) put(s, 0, { code: 'papel', far: true, seed: Math.round(s) % 5 });
+for (let s = ap[1] + 120; s < ap[2] - 80; s += 95) put(s, 0, { code: 'papel', far: true, seed: Math.round(s) % 5 });
 for (const [i, d] of [[0, [150, 100, 50]], [2, [100, 50]], [6, [100, 50]]]) for (const m of d) for (const sg of [-1, 1]) put(ap[i] - 32 - m, sg * 9.3, { code: 'freno', text: String(m), far: true });
 const nCurva = [1, 2, 3, 0, 0, 4, 5, 6]; ap.forEach((s, i) => { if (nCurva[i]) put(s - 38, (i === 2 ? 1 : -1) * 9.4, { code: 'curva', text: String(nCurva[i]), far: true }); });
 for (const [a, b, d] of [[-150, 420, 1], [560, 760, 0.6], [ap[0] - 130, ap[1] + 90, 0.9], [ap[2] - 90, ap[5] + 70, 1], [ap[6] - 60, ap[7] + 60, 0.55]]) for (let s = a; s < b; s += 3) for (const sg of [-1, 1]) if (rnd() < d) put(s, sg * 10.5, { pic: 'gente-' + (1 + Math.floor(rnd() * 4)), hm: 1.95, flip: rnd() < 0.5 });
@@ -87,10 +92,10 @@ for (const [s, sd] of [[70, 1], [470, -1], [900, 1], [ap[5] + 160, -1]]) put(s, 
 for (const [s, sd] of [[300, 1], [640, -1], [ap[1] + 180, 1], [ap[2] - 60, 1], [ap[5] + 300, 1]]) put(s, sd * 10.6, { pic: 'taquero' });
 for (const s of [ap[0] - 26, ap[1] - 40]) put(s, 31, { pic: 'lm-torre', hm: 34, far: true });   // la Torre, en el parque dentro de la horquilla: se ve al frenar y otra vez al salir de la 1
 for (let s = ap[0] - 60; s < ap[1] + 50; s += 17) put(s, 14 + rnd() * 14, { pic: 'palma-' + (1 + Math.floor(rnd() * 2)) });
-const jai = sAt('revu', yCalle(5) - 46 * K);
+const hj = osm?.hitos.find(h => h[0] === 'jaialai'), jai = hj ? sU('revu', (hj[2] + hj[3]) / 2) : sAt('revu', yCalle(5) - 46 * K);
 
 const chunk = { c: 0, s0: 0, len: LEN, step: STEP, names, samples, xy, fronts, backs: [], skyline: [], cross, rails: [], places: [], props, far };
-for (let s = 60; s < LEN; s += 95) if (rnd() < 0.55) chunk.skyline.push([s, (rnd() < 0.5 ? -1 : 1) * (55 + rnd() * 50), 'apartment', Math.round(34 + rnd() * 22), 22]);
+if (osm) for (const [st, u, east, d, h, w] of osm.altos) { const s = sU(st, u); if (s != null) chunk.skyline.push([Math.round((s + LEN) % LEN), (st === 'revu' ? -east : east) * Math.max(45, d), 'apartment', h, w]); } else for (let s = 60; s < LEN; s += 95) if (rnd() < 0.55) chunk.skyline.push([s, (rnd() < 0.5 ? -1 : 1) * (55 + rnd() * 50), 'apartment', Math.round(34 + rnd() * 22), 22]);
 const drs = [Math.round(sAt('revu', yCalle(1))), Math.round(sAt('revu', yCalle(7)))];
 writeJSON(join(OUT, 'c0000.json'), chunk);
 writeJSON(join(OUT, 'landmarks.json'), [{ qid: 'jaialai', name: 'Frontón Jai Alai', s: Math.round(jai), side: -14, h: 15, kind: 'building', score: 9 }]);

@@ -37,4 +37,12 @@ node tools/make-art.mjs
 node tools/test-race.mjs
 ```
 
-El trazado es de fantasía y no está a escala. El relieve y el horizonte son reales (Terrain Tiles, Mapzen/AWS). Los edificios son inventados. Las tipografías Barlow Condensed e Inter tienen licencia OFL.
+El circuito es de fantasía, pero lo que lo rodea sale del mapa: los edificios de la Revolución y la Constitución (frente, altura y giro, sin nombres de negocios) son de OpenStreetMap y Overture Maps, y el relieve y el horizonte de Terrain Tiles (Mapzen/AWS). Las cuadras miden casi lo mismo que en la realidad; lo ancho está estirado, y las curvas y la Torre se inventaron. Los huecos del mapa se rellenan con locales plausibles.
+
+`tools/fachadas.json` y `gp/data/` son bases derivadas de © OpenStreetMap contributors, bajo ODbL: los créditos deben quedar a la vista. Para volver a bajarlas (`pip install pyarrow shapely`):
+
+```bash
+python3 tools/bake-overture.py
+```
+
+ Las tipografías Barlow Condensed e Inter tienen licencia OFL.

@@ -12,7 +12,7 @@
   "units": "km",
   "centre": "yellow",
   "places": [],
-  "osm": false,
+  "osm": true,
   "race": {
     "drs": [
       55,
