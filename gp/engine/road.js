@@ -29,7 +29,7 @@ export async function createRoad(canvas, opts = {}) {
   const DRAW = opts.draw || 450, FOCAL = Math.round(W * (opts.focal || 0.62)), CAM_H = opts.camH || 1.7, HORIZON = opts.horizon || 0.52;   // eye height: a little above a driver, so the street shows over parked cars
   const IDX = await (await fetch('data/index.json')).json();
   const LEN = IDX.total, N = Math.floor(LEN / SEG), CHS = IDX.chunk / SEG, DRIVE = IDX.drive === 'left' ? -1 : 1, LOOP = !!IDX.loop, GP = !!IDX.gp;
-  const DRS = IDX.race?.drs || [0, 0]; let LINE = null;   // LINE: la trazada ideal, para pintar el hule en el asfalto
+  const DRS = IDX.race?.drs || [0, 0]; let LINE = null, PAINT = null;   // LINE: la trazada ideal, para pintar el hule en el asfalto
   let KITJ = { themes: [{ id: 'default', from: 0 }], pictures: {} };
   try { KITJ = await (await fetch('art/kit.json')).json(); } catch { console.warn('no art/kit.json: drawing without pictures'); }
   let LMS = []; try { LMS = await (await fetch('data/landmarks.json')).json(); } catch {}
@@ -186,6 +186,7 @@ export async function createRoad(canvas, opts = {}) {
     const rw = q.rw, sw = q.sw, al = Math.abs(lat), cr = q.cross && al < rw + sw + 60; let c;
     if (GP && al < rw + 1.5) {   // la pista: asfalto oscuro con hule en la trazada, raya blanca, pianos en las curvas, parrilla y meta
       const m = along % LEN, n8 = (hh & 15) - 8;
+      const pts = PAINT && PAINT[Math.floor(m / SEG) % N]; if (pts) for (const p of pts) if (lat > p.x0 && lat < p.x1 && m > p.s0 && m < p.s1) { const c2 = p.col(lat - p.x0, m - p.s0); if (c2) return c2; }   // baches, topes, sarapes y salsa
       if (al < rw) {
         const patch = (hash(Math.floor(lat / 3.5), Math.floor(m / 9)) & 255) / 255, rub = LINE ? Math.max(0, 1 - Math.abs(lat - LINE[Math.floor(m / SEG) % N]) / 2.4) : 0, v = 74 + patch * 7 + n8 * 0.7 - rub * 17; c = [v, v, v + 6];
         if (al > rw - 0.3 && al < rw - 0.1) return [226, 226, 218];
@@ -447,7 +448,7 @@ export async function createRoad(canvas, opts = {}) {
     W, H, IDX, KITJ, LEN, LMS, T, CHECK, setLook: deg => { VIEW.cx = W / 2 + Math.tan(deg * Math.PI / 180) * FOCAL; },
     streamAround, ready, render, drawLocalMap, placeAt, roadAt: s => S(Math.floor(s / SEG)),
     stats: () => ({ pictures: Object.fromEntries(STATS.pictures), visible: STATS.pictures.size }),
-    mask: () => MASK, setLine: a => { LINE = a; }, slices: N, FOCAL, audit: () => audit([...CHUNKS.values()].filter(c => c.segs)),
+    mask: () => MASK, setLine: a => { LINE = a; }, setPaint: a => { PAINT = a; }, picture: n => IMG[n], slices: N, FOCAL, audit: () => audit([...CHUNKS.values()].filter(c => c.segs)),
     chunks: CHUNKS,
   };
 }

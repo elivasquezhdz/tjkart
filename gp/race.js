@@ -19,6 +19,18 @@ export function makeTrack(segs, race, loopLen) {    // segs: las rebanadas de 2 
     inDrs: s => { const m = ((s % loopLen) + loopLen) % loopLen; return m > race.drs[0] && m < race.drs[1]; }, mod: s => ((s % loopLen) + loopLen) % loopLen };
 }
 
+// cuenta las vueltas de un auto que pasó de `before` a c.s; la usan el Gran Premio y los karts
+export function countLap(R, c, before, emit) {
+  const L = R.track.len, a = Math.floor(before / L), b = Math.floor(c.s / L); if (b <= a) return;
+  const over = (c.s - b * L) / Math.max(1, c.v), now = R.t - over;       // el instante exacto del cruce, entre dos cuadros
+  if (b >= 1) { c.last = now - c.lapStart; if (!c.best || c.last < c.best) { c.best = c.last; } if (!R.fastest || c.last < R.fastest.t) { R.fastest = { t: c.last, car: c }; emit('fastest', { car: c, t: c.last }); } emit('lap', { car: c, t: c.last }); }
+  c.lapStart = now; c.lap = b + 1;
+  if (b >= R.laps && !c.done) { c.done = true; c.finish = now; c.lap = R.laps; emit('finish', { car: c }); }
+}
+export const classify = cars => cars.slice().sort((a, b) => (a.done && b.done) ? a.finish - b.finish : a.done ? -1 : b.done ? 1 : b.s - a.s);
+// al terminar el jugador, los que faltan se clasifican por distancia, con un tiempo estimado a la velocidad media v
+export const resultsOf = (R, v) => { const lead = R.order[0]; return R.order.map((c, i) => { const fin = c.done ? c.finish : R.t + (R.laps * R.track.len - c.s) / v; return { pos: i + 1, car: c, time: fin, gap: fin - (lead.done ? lead.finish : R.t), best: c.best, est: !c.done }; }); };
+
 export function makeRace(track, { teams, player = 0, laps = 3, level = 'normal', mode = 'race', assist = false, rnd = Math.random }) {
   const L = track.len, solo = mode === 'solo', order = teams.map((_, i) => i).filter(i => i !== player), grid = solo ? [player] : [...order.slice(0, 7), player, ...order.slice(7)].slice(0, teams.length);
   const cars = grid.map((ti, i) => ({ id: ti, team: teams[ti], me: ti === player, s: solo ? -300 : -6 - i * 8, x: i & 1 ? 3 : -3, v: solo ? 60 : 0, steer: 0, brake: 0, throttle: 0, lap: 0, lapT: 0, last: 0, best: 0, total: 0, drs: false, drsOk: false, done: false, finish: 0, hit: 0, off: false, skill: teams[ti].pace * LEVELS[level], phase: rnd() * 6, react: 0.12 + rnd() * 0.35, gate: -1e9, lastPassT: [] }));
@@ -53,14 +65,6 @@ export function makeRace(track, { teams, player = 0, laps = 3, level = 'normal',
     return { steer, throttle: c.v < vt - 0.3 ? 1 : c.v < vt ? 0.6 : 0, brake: c.v > vt + 1.2 ? clamp((c.v - vt) / 6, 0.3, 1) : 0 };
   }
 
-  function lapLogic(c, before) {
-    const a = Math.floor(before / L), b = Math.floor(c.s / L); if (b <= a) return;
-    const over = (c.s - b * L) / Math.max(1, c.v), now = R.t - over;       // el instante exacto del cruce, entre dos cuadros
-    if (b >= 1) { c.last = now - c.lapStart; if (!c.best || c.last < c.best) { c.best = c.last; } if (!R.fastest || c.last < R.fastest.t) { R.fastest = { t: c.last, car: c }; emit('fastest', { car: c, t: c.last }); } emit('lap', { car: c, t: c.last }); }
-    c.lapStart = now; c.lap = b + 1;
-    if (b >= R.laps && !c.done) { c.done = true; c.finish = now; c.lap = R.laps; emit('finish', { car: c }); }
-  }
-
   function step(dt, inp) {
     if (R.state === 'grid') { R.wait += dt; const l = clamp(Math.floor(R.wait - 0.8), 0, 5); if (l !== R.lights) { R.lights = l; emit('light', { n: l }); } if (R.wait > lightsOut) { R.state = 'go'; R.lights = 0; R.t = 0; for (const c of cars) c.lapStart = 0; emit('go'); } return; }
     R.t += dt;
@@ -71,17 +75,15 @@ export function makeRace(track, { teams, player = 0, laps = 3, level = 'normal',
       // DRS: a menos de un segundo del de adelante en la meta, desde la vuelta 2 (en vuelta rápida, siempre)
       const zone = track.inDrs(c.s); if (!zone) { c.drsOk = false; c.gate = -1; } else if (c.gate < 0) { c.gate = 1; const ahead = R.order.filter(o => o !== c && o.s > c.s).reduce((m, o) => Math.min(m, o.s - c.s), 1e9); c.drsOk = solo || (c.lap >= 2 && ahead / Math.max(20, c.v) < 1); if (c.drsOk && c.me) emit('drsReady'); }
       const want = c.me && inp && !c.done ? inp.drs : c.wantDrs; if (c.drs && (!zone || I.brake > 0.2)) { c.drs = false; if (c.me) emit('drsOff'); } else if (!c.drs && zone && c.drsOk && want && I.brake < 0.1) { c.drs = true; if (c.me) emit('drsOn'); }
-      const before = drive(c, I, dt); if (before < 0 && c.s >= 0) { c.lapStart = R.t - c.s / Math.max(1, c.v); c.lap = 1; if (!solo) c.lapStart = 0; } else lapLogic(c, before);
+      const before = drive(c, I, dt); if (before < 0 && c.s >= 0) { c.lapStart = R.t - c.s / Math.max(1, c.v); c.lap = 1; if (!solo) c.lapStart = 0; } else countLap(R, c, before, emit);
     }
     // choques entre autos: el de atrás pierde velocidad y los dos se separan
     for (let i = 0; i < cars.length; i++) for (let j = i + 1; j < cars.length; j++) { const p = cars[i], q = cars[j], d = p.s - q.s, lat = p.x - q.x; if (Math.abs(d) > 5 || Math.abs(lat) > 1.95) continue;
       const back = d < 0 ? p : q, front = d < 0 ? q : p, side = Math.sign(back.x - front.x) || 1, ov = 1.95 - Math.abs(lat);
       if (Math.abs(d) > 3.4 && ov > 0.5) { const dv = back.v - front.v; if (dv > 0) { back.v = front.v - Math.min(3, dv * 0.25); front.v += Math.min(4, dv * 0.3); if ((back.me || front.me) && dv > 1.5) emit('bump', { force: dv }); } back.s = Math.min(back.s, front.s - 5 + 0.02); }
       else { back.x += side * ov * 0.5; front.x -= side * ov * 0.5; if ((back.me || front.me) && !(back.rub > R.t)) { emit('bump', { force: 2 }); back.rub = R.t + 0.4; } back.v *= 1 - 0.35 * dt; } for (const c of [p, q]) c.x = clamp(c.x, -WALL, WALL); }
-    const was = R.order.indexOf(R.me); R.order = cars.slice().sort((a, b) => (a.done && b.done) ? a.finish - b.finish : a.done ? -1 : b.done ? 1 : b.s - a.s); const is = R.order.indexOf(R.me); if (is < was && R.t > 3) emit('gain', { pos: is + 1 }); if (is > was && R.t > 3) emit('lose', { pos: is + 1 });
+    const was = R.order.indexOf(R.me); R.order = classify(cars); const is = R.order.indexOf(R.me); if (is < was && R.t > 3) emit('gain', { pos: is + 1 }); if (is > was && R.t > 3) emit('lose', { pos: is + 1 });
     if (R.me.done && !R.over) { R.over = true; emit('over'); }
   }
-  // al terminar el jugador, los que faltan se clasifican por distancia, con un tiempo estimado
-  const results = () => { const lead = R.order[0]; return R.order.map((c, i) => { const fin = c.done ? c.finish : R.t + (R.laps * L - c.s) / 55; return { pos: i + 1, car: c, time: fin, gap: fin - (lead.done ? lead.finish : R.t), best: c.best, est: !c.done }; }); };
-  return Object.assign(R, { step, results });
+  return Object.assign(R, { step, results: () => resultsOf(R, 55) });
 }

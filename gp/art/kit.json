@@ -548,6 +548,171 @@
       ],
       "drop": false,
       "flags": []
+    },
+    "item-taco": {
+      "theme": "tj",
+      "file": "art/item-taco.png",
+      "role": "item",
+      "w": 30,
+      "h": 26,
+      "hm": 1,
+      "avg": [
+        159,
+        125,
+        60
+      ],
+      "drop": false,
+      "flags": []
+    },
+    "item-orden": {
+      "theme": "tj",
+      "file": "art/item-orden.png",
+      "role": "item",
+      "w": 40,
+      "h": 34,
+      "hm": 1,
+      "avg": [
+        150,
+        119,
+        61
+      ],
+      "drop": false,
+      "flags": []
+    },
+    "item-churro": {
+      "theme": "tj",
+      "file": "art/item-churro.png",
+      "role": "item",
+      "w": 34,
+      "h": 34,
+      "hm": 1,
+      "avg": [
+        145,
+        95,
+        47
+      ],
+      "drop": false,
+      "flags": []
+    },
+    "item-salsa": {
+      "theme": "tj",
+      "file": "art/item-salsa.png",
+      "role": "item",
+      "w": 28,
+      "h": 34,
+      "hm": 1,
+      "avg": [
+        182,
+        98,
+        90
+      ],
+      "drop": false,
+      "flags": []
+    },
+    "item-sombrero": {
+      "theme": "tj",
+      "file": "art/item-sombrero.png",
+      "role": "item",
+      "w": 44,
+      "h": 26,
+      "hm": 0.9,
+      "avg": [
+        174,
+        141,
+        65
+      ],
+      "drop": false,
+      "flags": []
+    },
+    "item-burro": {
+      "theme": "tj",
+      "file": "art/item-burro.png",
+      "role": "item",
+      "w": 46,
+      "h": 50,
+      "hm": 1,
+      "avg": [
+        145,
+        143,
+        140
+      ],
+      "drop": false,
+      "flags": []
+    },
+    "item-pinata": {
+      "theme": "tj",
+      "file": "art/item-pinata.png",
+      "role": "item",
+      "w": 48,
+      "h": 48,
+      "hm": 1.7,
+      "avg": [
+        153,
+        112,
+        94
+      ],
+      "drop": false,
+      "flags": []
+    },
+    "cebra-1": {
+      "theme": "tj",
+      "file": "art/cebra-1.png",
+      "role": "item",
+      "w": 46,
+      "h": 50,
+      "hm": 2.1,
+      "avg": [
+        145,
+        143,
+        140
+      ],
+      "drop": false,
+      "flags": []
+    },
+    "cebra-2": {
+      "theme": "tj",
+      "file": "art/cebra-2.png",
+      "role": "item",
+      "w": 46,
+      "h": 50,
+      "hm": 2.1,
+      "avg": [
+        144,
+        143,
+        139
+      ],
+      "drop": false,
+      "flags": []
+    },
+    "cebra-atras-1": {
+      "theme": "tj",
+      "file": "art/cebra-atras-1.png",
+      "role": "item",
+      "w": 30,
+      "h": 50,
+      "hm": 2,
+      "avg": [
+        118,
+        117,
+        115
+      ],
+      "drop": false,
+      "flags": []
+    },
+    "cebra-atras-2": {
+      "theme": "tj",
+      "file": "art/cebra-atras-2.png",
+      "role": "item",
+      "w": 30,
+      "h": 50,
+      "hm": 2,
+      "avg": [
+        118,
+        117,
+        115
+      ],
+      "drop": false,
+      "flags": []
     }
   }
 }

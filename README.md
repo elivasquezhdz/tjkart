@@ -2,6 +2,14 @@
 
 Carreras en pixel art por Tijuana. Primer juego: **Gran Premio de la Revu**, monoplazas por la Zona Centro. Después viene la carrera de karts.
 
+## TJ Kart
+
+Al abrir se elige entre el Gran Premio y TJ Kart; los dos usan la misma pista. En TJ Kart hay ocho pilotos, y se maneja con flechas o WASD, Espacio (brincar y derrapar) y Shift o E (usar el poder).
+
+- Poderes, en las piñatas: taco, orden de tacos, churro, salsa, sombrero, burro-cebra y piñata. A los de atrás les tocan los más fuertes.
+- Trampas: burros-cebra que cruzan, baches y topes (se brincan). Los sarapes dan turbo.
+- Reglas en `gp/kart.js` (sin DOM), pilotos en `gp/karts.js`, dibujo en `gp/kartdraw.js`. Prueba: `node tools/test-kart.mjs`.
+
 ## Jugar
 
 ```bash
