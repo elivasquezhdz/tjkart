@@ -1,6 +1,6 @@
 # TJ Kart
 
-Carreras en pixel art por Tijuana. Primer juego: **Gran Premio de la Revu**, monoplazas por la Zona Centro. Después viene la carrera de karts.
+Carreras en pixel art por Tijuana. Dos juegos en la misma pista de la Zona Centro: **Gran Premio de la Revu**, con monoplazas, y **TJ Kart**, con poderes y trampas.
 
 ## TJ Kart
 
