@@ -3,6 +3,7 @@ import { createRoad } from './engine/road.js';
 import { TEAMS, drawCar } from './cars.js';
 import { makeTrack, makeRace, clamp } from './race.js';
 import { makeAudio } from './audio.js';
+import { makeGestures } from './touch.js';
 import { PILOTOS } from './karts.js';
 import { makeKart, ITEMS } from './kart.js';
 import { paintWorld, kartThings, kartLook } from './kartdraw.js';
@@ -10,7 +11,7 @@ import { paintWorld, kartThings, kartLook } from './kartdraw.js';
 const $ = id => document.getElementById(id), Q = new URLSearchParams(location.search), snd = makeAudio();
 const store = { get(k, d) { try { return JSON.parse(localStorage.getItem('gprevu.' + k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem('gprevu.' + k, JSON.stringify(v)); } catch {} } };
 const tactil = matchMedia('(pointer: coarse)').matches || Q.has('touch'), calm = matchMedia('(prefers-reduced-motion: reduce)').matches; document.body.classList.toggle('tactil', tactil);
-const opt = { team: 0, pilot: 0, klaps: 3, laps: 3, level: 'normal', assist: tactil ? 1 : 0, ...store.get('opt', {}) };
+const opt = { manejo: 'toques', team: 0, pilot: 0, klaps: 3, laps: 3, level: 'normal', assist: tactil ? 1 : 0, ...store.get('opt', {}) };
 const fmt = t => !t ? '-' : `${Math.floor(t / 60)}:${(t % 60).toFixed(3).padStart(6, '0')}`;
 
 // ------------------------------------------------------------ el motor, a la forma de la pantalla
@@ -34,18 +35,25 @@ addEventListener('keyup', e => { if (MAP[e.code]) key[MAP[e.code]] = 0; if (e.co
 addEventListener('blur', () => { for (const k in key) key[k] = 0; }); document.addEventListener('visibilitychange', () => { if (document.hidden && screenIs === 'race') pause(); });
 for (const b of $('touch').children) { const k = b.dataset.k, set = v => e => { e.preventDefault(); snd.start(); b.classList.toggle('dn', !!v); key[k === 'b' && game === 'gp' ? 'down' : k] = v; if (k === 'a' && v) drsTap = true; }; b.addEventListener('pointerdown', e => { set(1)(e); try { b.setPointerCapture(e.pointerId); } catch {} }); for (const t of ['pointerup', 'pointercancel']) b.addEventListener(t, set(0)); b.addEventListener('contextmenu', e => e.preventDefault()); }
 addEventListener('pointerdown', () => snd.start());
+let swipeT = 0; const gest = makeGestures($('gestos'), { onUp: () => { snd.start(); drsTap = true; swipeT = performance.now() + 130; } });
+const gestos = () => tactil && opt.manejo !== 'botones';
+function ayuda() {                               // las instrucciones se ven en la parrilla y se van al arrancar
+  const k = game === 'kart', inc = opt.manejo === 'inclinar' && gest.tiltOk(), hold = k ? 'derrapar' : 'frenar', T = inc ? ['Inclina para girar', k ? 'Desliza: poder' : 'Desliza: DRS', `Mantén el dedo: ${hold}`, 'Inclina para girar'] : ['Mantén este lado para girar', k ? 'Desliza: poder' : 'Desliza: DRS', `Desliza y mantén: ${hold}`, 'Mantén este lado para girar'];
+  $('ayuda').querySelectorAll('span').forEach((s, i) => { if (s.textContent !== T[i]) s.textContent = T[i]; }); $('ayuda').className = !gestos() ? '' : race.t > 2.5 ? 'on fuera' : 'on';
+}
 let wantDrs = false;
 function input() {
   let steer = key.right - key.left, throttle = tactil ? 1 - key.down : key.up, brake = key.down;
-  const pad = [...(navigator.getGamepads?.() || [])].find(Boolean); if (pad) { const ax = pad.axes[0] || 0, bt = i => pad.buttons[i]?.value || 0; if (Math.abs(ax) > 0.12) steer = Math.sign(ax) * (Math.abs(ax) - 0.12) / 0.88; if (game === 'kart') { padWas.k = [bt(0) || bt(5), bt(2) || bt(4)]; throttle = Math.max(throttle, bt(1)); } if (bt(14)) steer = -1; if (bt(15)) steer = 1; throttle = Math.max(throttle, bt(7)); brake = Math.max(brake, bt(6)); if (bt(0) && !padWas.a) drsTap = true; if (bt(9) && !padWas.p) pause(); padWas = { a: bt(0), p: bt(9), k: padWas.k }; } else padWas.k = null;
-  if (game === 'kart') return { steer, throttle: tactil ? 1 : throttle, auto: tactil, brake, drift: !!(key.b || padWas.k?.[0]), use: !!(key.a || padWas.k?.[1]) };
+  if (gestos()) { const G = gest.read(opt.manejo, game === 'kart'); steer = Math.max(-1, Math.min(1, steer + G.steer)); brake = Math.max(brake, G.brake); throttle = 1 - brake; padWas.g = G.drift; } else padWas.g = 0;
+  const pad = [...(navigator.getGamepads?.() || [])].find(Boolean); if (pad) { const ax = pad.axes[0] || 0, bt = i => pad.buttons[i]?.value || 0; if (Math.abs(ax) > 0.12) steer = Math.sign(ax) * (Math.abs(ax) - 0.12) / 0.88; if (game === 'kart') { padWas.k = [bt(0) || bt(5), bt(2) || bt(4)]; throttle = Math.max(throttle, bt(1)); } if (bt(14)) steer = -1; if (bt(15)) steer = 1; throttle = Math.max(throttle, bt(7)); brake = Math.max(brake, bt(6)); if (bt(0) && !padWas.a) drsTap = true; if (bt(9) && !padWas.p) pause(); padWas = { a: bt(0), p: bt(9), k: padWas.k, g: padWas.g }; } else padWas.k = null;
+  if (game === 'kart') return { steer, throttle: tactil ? 1 - brake : throttle, auto: tactil, brake, drift: !!(key.b || padWas.g || padWas.k?.[0]), use: !!(key.a || performance.now() < swipeT || padWas.k?.[1]) };
   if (drsTap) { if (race.me.drsOk) wantDrs = !wantDrs; drsTap = false; } if (!race.me.drsOk) wantDrs = false;
   return { steer, throttle, brake, drs: wantDrs };
 }
 
 // ------------------------------------------------------------ pantallas
 let screenIs = 'choose', acc = 0, last = performance.now(), shake = 0, sparks = [], camX = 0, noticeT = 0, endT = 0;
-const show = s => { screenIs = s; const front = s === 'menu' || s === 'choose'; for (const [id, on] of [['elige', s === 'choose'], ['menu', s === 'menu'], ['hud', !front], ['touch', tactil && s === 'race'], ['pausa', s === 'pause'], ['fin', s === 'end']]) $(id).hidden = !on; const cr = $('credits'), inMenu = front && innerWidth <= 860; cr.hidden = tactil && s === 'race'; cr.classList.toggle('flujo', inMenu); (inMenu ? (s === 'menu' ? $('menu').firstElementChild : $('elige')) : document.body).append(cr); };
+const show = s => { screenIs = s; const front = s === 'menu' || s === 'choose'; for (const [id, on] of [['elige', s === 'choose'], ['menu', s === 'menu'], ['hud', !front], ['touch', tactil && !gestos() && s === 'race'], ['gestos', gestos() && s === 'race'], ['pausa', s === 'pause'], ['fin', s === 'end']]) $(id).hidden = !on; const cr = $('credits'), inMenu = front && innerWidth <= 860; cr.hidden = tactil && s === 'race'; cr.classList.toggle('flujo', inMenu); (inMenu ? (s === 'menu' ? $('menu').firstElementChild : $('elige')) : document.body).append(cr); };
 const roster = () => game === 'kart' ? PILOTOS : TEAMS, chosen = () => game === 'kart' ? 'pilot' : 'team', cross = () => road.chunks.get(0).d.cross;
 const newRace = o => { race = game === 'kart' ? makeKart(track, { teams: PILOTOS, cross: cross(), player: opt.pilot, ...o }) : makeRace(track, { teams: TEAMS, player: opt.team, ...o }); road.setPaint(game === 'kart' ? paintWorld(race.world, track) : null); painted = race.paint; mapTeams(); };
 const TXT = { gp: ['Gran Premio de la Revu', 'Del Arco Monumental a la Torre de Agua Caliente, y de regreso por la Constitución.', 'Correr el Gran Premio', 'Flechas o WASD para manejar, Espacio para el DRS, P para pausar, M para el sonido. También funciona con control.', ['DRS', 'Freno']],
@@ -54,8 +62,8 @@ function pick(g) { game = g; document.body.classList.toggle('kart', g === 'kart'
 function choose() { game = 'kart'; document.body.classList.add('kart'); menu(); show('choose'); }
 let painted = 0;
 function menu() { snd.quiet(); newRace({ laps: 99, level: 'normal' }); for (let i = 0; i < 60 * 14; i++) race.step(1 / 60, null); race.events.length = 0; $('rec').textContent = store.get('best', 0) ? `Tu récord: ${fmt(store.get('best', 0))}` : ''; show('menu'); }
-function start(mode) { store.set('opt', opt); snd.start(); newRace({ laps: +(game === 'kart' ? opt.klaps : opt.laps), level: opt.level, mode, assist: !!+opt.assist }); for (const k in key) key[k] = 0; rollT = 0; camX = race.me.x; sparks = []; shake = 0; wantDrs = false; endT = 0; lastGain = 0; $('aviso').className = ''; $('luces').className = mode === 'solo' || game === 'kart' ? '' : 'on'; [...$('luces').children].forEach(i => i.className = ''); show('race'); if (mode === 'solo') notice('Vuelta de salida', 2.2); last = performance.now(); document.activeElement?.blur(); }
-function pause() { if (screenIs !== 'race') return; for (const k in key) key[k] = 0; snd.quiet(); show('pause'); $('p-go').focus(); }
+function start(mode) { gest.clear(); swipeT = 0; if (tactil && opt.manejo === 'inclinar') gest.askTilt().then(ok => setTimeout(() => { if (screenIs === 'race' && !(ok && gest.tiltOk())) notice('Sin permiso del sensor: gira tocando los lados', 2.4); }, 900)); store.set('opt', opt); snd.start(); newRace({ laps: +(game === 'kart' ? opt.klaps : opt.laps), level: opt.level, mode, assist: !!+opt.assist }); for (const k in key) key[k] = 0; rollT = 0; camX = race.me.x; sparks = []; shake = 0; wantDrs = false; endT = 0; lastGain = 0; $('aviso').className = ''; $('luces').className = mode === 'solo' || game === 'kart' ? '' : 'on'; [...$('luces').children].forEach(i => i.className = ''); show('race'); if (mode === 'solo') notice('Vuelta de salida', 2.2); last = performance.now(); document.activeElement?.blur(); }
+function pause() { gest.clear(); if (screenIs !== 'race') return; for (const k in key) key[k] = 0; snd.quiet(); show('pause'); $('p-go').focus(); }
 function resume() { show('race'); last = performance.now(); document.activeElement?.blur(); }
 function notice(t, s = 1.6) { const a = $('aviso'); a.textContent = t; a.className = 'on'; noticeT = s; }
 function finish() {
@@ -65,7 +73,7 @@ function finish() {
   snd.quiet(); snd.fanfare(me.pos <= 3); show('end'); $('f-again').focus();
 }
 $('b-race').onclick = () => start('race'); $('b-solo').onclick = () => start('solo'); $('b-pausa').onclick = pause; $('p-go').onclick = resume; $('p-menu').onclick = $('f-menu').onclick = menu; $('f-again').onclick = () => start('race'); $('p-snd').onclick = e => { e.target.textContent = `Sonido: ${snd.toggle() ? 'sí' : 'no'}`; };
-for (const g of document.querySelectorAll('[data-op]')) { const k = g.dataset.op, paint = () => { for (const b of g.children) b.setAttribute('aria-pressed', String(b.value === String(opt[k]))); }; g.onclick = e => { if (e.target.value) { opt[k] = e.target.value; store.set('opt', opt); paint(); } }; paint(); }
+for (const g of document.querySelectorAll('[data-op]')) { const k = g.dataset.op, paint = () => { for (const b of g.children) b.setAttribute('aria-pressed', String(b.value === String(opt[k]))); }; g.onclick = e => { if (e.target.value) { opt[k] = e.target.value; if (opt[k] === 'inclinar') gest.askTilt(); store.set('opt', opt); paint(); } }; paint(); }
 function team(d) { const T = roster(), k = chosen(); opt[k] = (opt[k] + d + T.length) % T.length; const t = T[opt[k]], c = $('t-car'), g = c.getContext('2d'); g.clearRect(0, 0, 220, 110); if (game === 'kart') drawCar(g, t, 110, 98, 45, Math.PI - 0.55, 45); else drawCar(g, t, 122, 88, 48, 0.52, 48); $('t-name').textContent = t.name; $('t-driver').textContent = t.note || `En lugar de ${t.driver}`; if (d) { store.set('opt', opt); race.cars.forEach(c2 => { c2.me = c2.id === opt[k]; }); race.me = race.cars.find(c2 => c2.me); } }
 $('t-prev').onclick = () => team(-1); $('t-next').onclick = () => team(1);
 
@@ -81,7 +89,7 @@ let dots = {}; const mapBase = trazo(5); function mapTeams() { const T = race.ca
 const GEARS = [0, 17, 28, 39, 50, 62, 74, 85, 120]; const gearOf = v => { let g = 1; while (g < 8 && v > GEARS[g]) g++; return g; }, rpmOf = v => { const g = gearOf(v); return clamp(0.35 + 0.65 * (v - GEARS[g - 1] * 0.55) / (Math.min(99, GEARS[g]) - GEARS[g - 1] * 0.55), 0.18, 1); };
 let rollT = 0, hudT = 0, lastCorner = 0, lastGain = 0;
 function hud(dt) {
-  const me = race.me, v = Math.round(me.v * 3.6); $('h-v').textContent = v; $('h-g').textContent = me.v < 0.5 ? 'N' : gearOf(me.v); const kart = race.mode === 'kart'; $('rev').firstChild.style.transform = `scaleX(${kart ? Math.min(1, me.charge / 1.6) : rpmOf(me.v)})`; $('rev').className = me.charge > 1.6 ? 'n2' : me.charge > 0.7 ? 'n1' : ''; $('h-drs').className = me.drs ? 'on' : me.drsOk ? 'ok' : ''; $('touch').children[2].style.opacity = (kart ? me.item : me.drsOk) ? 1 : 0.45;
+  const me = race.me, v = Math.round(me.v * 3.6); ayuda(); $('h-v').textContent = v; $('h-g').textContent = me.v < 0.5 ? 'N' : gearOf(me.v); const kart = race.mode === 'kart'; $('rev').firstChild.style.transform = `scaleX(${kart ? Math.min(1, me.charge / 1.6) : rpmOf(me.v)})`; $('rev').className = me.charge > 1.6 ? 'n2' : me.charge > 0.7 ? 'n1' : ''; $('h-drs').className = me.drs ? 'on' : me.drsOk ? 'ok' : ''; $('touch').children[2].style.opacity = (kart ? me.item : me.drsOk) ? 1 : 0.45;
   if (kart) { const k = Object.keys(ITEMS), it = me.roll > 0 ? k[Math.floor(race.t * 14) % k.length] : me.item, im = $('poder').firstChild, src = it ? `art/item-${it}.png` : ''; if (im.dataset.s !== src) { im.dataset.s = src; if (src) im.src = src; else im.removeAttribute('src'); if (me.roll > 0) snd.beep(700 + Math.random() * 500, 0.04, 0.06); } $('poder').className = me.item ? 'listo' : ''; $('poder').lastChild.textContent = me.item === 'orden' ? '×' + me.uses : ''; }
   const started = me.lap >= 1; $('h-t').textContent = started ? fmt(Math.max(0.001, race.t - (me.lapStart || 0))) : '-';
   if (noticeT > 0 && (noticeT -= dt) <= 0) $('aviso').className = '';
@@ -98,7 +106,7 @@ function events() {
     case 'go': $('luces').className = ''; snd.beep(880, 0.5); notice('¡Arrancan!', 1.2); break;
     case 'wall': if (e.car.me) { snd.thud(e.force); shake = Math.min(5, 1 + e.force / 3); burst(Math.sign(e.car.x)); } break;
     case 'bump': snd.thud(e.force); shake = Math.min(3, 1 + e.force / 6); break;
-    case 'drsReady': notice(tactil ? 'DRS listo' : 'DRS listo: Espacio', 1.4); snd.beep(1200, 0.1, 0.12); break;
+    case 'drsReady': notice(tactil ? gestos() ? 'DRS listo: desliza arriba' : 'DRS listo' : 'DRS listo: Espacio', 1.4); snd.beep(1200, 0.1, 0.12); break;
     case 'drsOn': snd.beep(1600, 0.12, 0.12); break;
     case 'count': notice(String(e.n), 0.9); snd.beep(440); break;
     case 'hop': snd.beep(300, 0.09, 0.08, 'triangle'); break;
@@ -141,7 +149,7 @@ function tick(now) {
   const t0 = performance.now(); draw(dt); slow = slow * 0.97 + (performance.now() - t0) * 0.03; if (slow > 17 && !low) { low = true; setup(); }
 }
 $('credits').innerHTML = `Motor de calle: <a href="https://github.com/jonwheatley/pixel-path" target="_blank" rel="noopener">Pixel Path</a>, de Jon Wheatley (MIT). Relieve: Terrain Tiles (Mapzen, AWS).${road.IDX.osm ? ' Edificios: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> y Overture Maps (ODbL).' : ''}`;
-$('guia').innerHTML = Object.entries(ITEMS).map(([k, [n, d]]) => `<div><img src="art/item-${k}.png" alt=""><span><b>${n}</b>${d}</span></div>`).join('') + '<p>En la calle: los sarapes dan turbo, los baches frenan y los topes se brincan. Al derrapar cargas chispas, y al soltar sale el turbo. Acelera justo antes del «¡Arrancan!» para salir disparado.</p>';
+$('guia').innerHTML = Object.entries(ITEMS).map(([k, [n, d]]) => `<div><img src="art/item-${k}.png" alt=""><span><b>${n}</b>${d}</span></div>`).join('') + '<p>En la calle: los sarapes dan turbo, los baches frenan y los topes se brincan. Al derrapar cargas chispas, y al soltar sale el turbo.' + (tactil ? '' : ' Acelera justo antes del «¡Arrancan!» para salir disparado.') + '</p>';
 for (const b of document.querySelectorAll('[data-game]')) { const g = b.querySelector('canvas').getContext('2d'); if (b.dataset.game === 'kart') { drawCar(g, PILOTOS[2], 72, 140, 44, Math.PI - 0.5, 44); drawCar(g, PILOTOS[1], 232, 140, 44, Math.PI + 0.5, 44); drawCar(g, PILOTOS[0], 152, 158, 54, Math.PI - 0.12, 54); } else drawCar(g, TEAMS[0], 160, 140, 74, 0.55, 74); b.onclick = () => pick(b.dataset.game); }
 $('b-back').onclick = choose; choose(); requestAnimationFrame(tick);
 window.__gp = { pick, start, menu, draw, hud, finish, get race() { return race; }, freeze(v) { frozen = v; last = performance.now(); }, setDemo(v) { demo = v; }, run(sec) { for (let i = 0; i < sec * 120; i++) race.step(1 / 120, null); events(); hudT = 0; hud(0.016); for (let i = 0; i < 20; i++) draw(0.016); } };   // para las pruebas

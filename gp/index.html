@@ -21,9 +21,11 @@
   <div id="aviso" role="status"></div>
   <div id="curva"><b></b><p><strong></strong><span></span></p></div>
   <div id="poder"><img alt=""><b></b></div>
+  <div id="ayuda"><p><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg><span></span></p><p><svg viewBox="0 0 24 24"><path d="m4 15 8-8 8 8"/></svg><span></span></p><p><svg viewBox="0 0 24 24"><path d="m4 9 8 8 8-8"/></svg><span></span></p><p><svg viewBox="0 0 24 24"><path d="m9 4 8 8-8 8"/></svg><span></span></p></div>
   <button id="b-pausa" aria-label="Pausa">II</button>
 </div>
 
+<div id="gestos" hidden></div>
 <div id="touch" hidden>
   <button data-k="left" aria-label="Izquierda"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg></button><button data-k="right" aria-label="Derecha"><svg viewBox="0 0 24 24"><path d="m9 4 8 8-8 8"/></svg></button>
   <button data-k="a">DRS</button><button data-k="b">Freno</button>
@@ -43,6 +45,7 @@
     <p class="sub" id="m-sub"></p>
     <div id="equipo"><button id="t-prev" aria-label="Equipo anterior"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg></button><canvas id="t-car" width="220" height="110"></canvas><button id="t-next" aria-label="Equipo siguiente"><svg viewBox="0 0 24 24"><path d="m9 4 8 8-8 8"/></svg></button><p><strong id="t-name"></strong><span id="t-driver"></span></p></div>
     <div class="ops">
+      <fieldset class="t"><legend>Manejo</legend><div data-op="manejo"><button value="toques">Toques</button><button value="inclinar">Inclinar</button><button value="botones">Botones</button></div></fieldset>
       <fieldset class="k"><legend>Vueltas</legend><div data-op="klaps"><button value="1">1</button><button value="3">3</button><button value="5">5</button></div></fieldset>
       <fieldset class="f"><legend>Vueltas</legend><div data-op="laps"><button value="3">3</button><button value="5">5</button><button value="10">10</button></div></fieldset>
       <fieldset><legend>Rivales</legend><div data-op="level"><button value="tranqui">Tranqui</button><button value="normal">Normal</button><button value="fondo">A fondo</button></div></fieldset>

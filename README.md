@@ -20,10 +20,13 @@ Abre <http://localhost:8080/>. No hay nada que instalar ni compilar.
 
 | | Teclado | Control | Táctil |
 | --- | --- | --- | --- |
-| Dirección | Flechas o A / D | Palanca izquierda | Botones de la izquierda |
-| Acelerar / frenar | Arriba / Abajo o W / S | RT / LT | Acelera solo / Freno |
-| DRS | Espacio | A | DRS |
+| Dirección | Flechas o A / D | Palanca izquierda | Mantener un lado de la pantalla, o inclinar |
+| Acelerar / frenar | Arriba / Abajo o W / S | RT / LT | Acelera solo / deslizar abajo y mantener, o tocar los dos lados |
+| DRS | Espacio | A | Deslizar hacia arriba |
+| Kart: derrapar / poder | Espacio / Shift o E | A / X | Deslizar abajo y mantener / deslizar arriba |
 | Pausa / sonido | P / M | Start | Botón de pausa |
+
+En el celular, **Manejo** cambia entre Toques, Inclinar y Botones (`gp/touch.js`).
 
 El DRS se abre en la Revu, de la 3ra a la 9na, desde la vuelta 2 y a menos de un segundo del de adelante.
 
